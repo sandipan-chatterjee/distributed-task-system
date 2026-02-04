@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============ ENUMS ============
+
+enum Status {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+enum TaskType {
+  SEND_EMAIL
+  DATA_PROCESSING
+  REPORT_GENERATION
+  FILE_UPLOAD
+  NOTIFICATION
+}
+
+enum NodeStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+// ============ MODELS ============
+
+model WorkerNode {
+  id             String     @id @default(uuid())
+  name           String     @unique
+  secret_hash    String
+  status         NodeStatus @default(ACTIVE)
+  last_heartbeat DateTime?
+  created_at     DateTime   @default(now())
+  updated_at     DateTime   @updatedAt
+  tasks          Task[]
+}
+
+model Task {
+  id               String     @id @default(uuid())
+  type             TaskType
+  details          Json
+  status           Status     @default(PENDING)
+  assigned_node_id String
+  assigned_node    WorkerNode @relation(fields: [assigned_node_id], references: [id])
+  locked_at        DateTime?
+  timeout_at       DateTime?
+  result           Json?
+  error_message    String?
+  created_at       DateTime   @default(now())
+  updated_at       DateTime   @updatedAt
+
+  @@index([assigned_node_id])
+  @@index([status])
+}

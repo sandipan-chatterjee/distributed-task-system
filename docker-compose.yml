@@ -1,0 +1,109 @@
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:18-alpine
+    container_name: distributed-task-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: distributed_tasks
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root -d distributed_tasks"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - task-network
+
+  # Main Server
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: distributed-task-server
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://root:root@db:5432/distributed_tasks
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8000
+      JWT_SECRET: sdfkjsdkfsdlkjfkjksdfa5454sdfklsjdafk
+      JWT_EXPIRES_IN: 24h
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - task-network
+
+  # Worker Node 1
+  worker-1:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: distributed-task-worker-1
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      SERVER_URL: http://server:8000
+      NODE_NAME: worker-1
+      NODE_SECRET: worker1secret123
+      POLL_INTERVAL: 5000
+      HEARTBEAT_INTERVAL: 30000
+    depends_on:
+      - server
+    networks:
+      - task-network
+
+  # Worker Node 2
+  worker-2:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: distributed-task-worker-2
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      SERVER_URL: http://server:8000
+      NODE_NAME: worker-2
+      NODE_SECRET: worker2secret123
+      POLL_INTERVAL: 5000
+      HEARTBEAT_INTERVAL: 30000
+    depends_on:
+      - server
+    networks:
+      - task-network
+
+  # Worker Node 3
+  worker-3:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: distributed-task-worker-3
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      SERVER_URL: http://server:8000
+      NODE_NAME: worker-3
+      NODE_SECRET: worker3secret123
+      POLL_INTERVAL: 5000
+      HEARTBEAT_INTERVAL: 30000
+    depends_on:
+      - server
+    networks:
+      - task-network
+
+networks:
+  task-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+
+

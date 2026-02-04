@@ -1,0 +1,50 @@
+{
+  "name": "distributed-task-system",
+  "version": "1.0.0",
+  "description": "Secure distributed task processing system with Docker multi-node architecture",
+  "main": "dist/main.js",
+  "scripts": {
+    "dev:server": "tsc-watch --onSuccess \"node ./dist/main.js\"",
+    "dev:worker": "tsc-watch --onSuccess \"node ./dist/worker/index.js\"",
+    "build": "tsc",
+    "start:server": "node dist/main.js",
+    "start:worker": "node dist/worker/index.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:push": "prisma db push",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "docker:clear": "docker compose down -v --rmi all --remove-orphans && rm -rf postgres_data"
+  },
+  "author": "Sandipan Chatterjee",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.9",
+    "@types/node": "^25.2.0",
+    "@types/pg": "^8.16.0",
+    "@types/swagger-ui-express": "^4.1.8",
+    "prisma": "^7.3.0",
+    "ts-node": "^10.9.2",
+    "tsc-watch": "^7.2.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.3.0",
+    "@prisma/client": "^7.3.0",
+    "@trpc/client": "^11.9.0",
+    "@trpc/server": "^11.9.0",
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.18.0",
+    "swagger-ui-express": "^5.0.1",
+    "trpc-to-openapi": "^3.1.0",
+    "uuid": "^13.0.0",
+    "zod": "^4.3.6",
+    "zod-openapi": "^5.4.6"
+  }
+}
